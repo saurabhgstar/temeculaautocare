@@ -1,0 +1,42 @@
+{
+  "name": "temecula-auto-care",
+  "version": "1.0.0",
+  "description": "Temecula Accurate Auto Care website and dashboard",
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "create-admin": "node scripts/create-admin.mjs"
+  },
+  "dependencies": {
+    "@fontsource-variable/archivo": "^5.3.1",
+    "@fontsource-variable/instrument-sans": "^5.3.1",
+    "@react-three/drei": "^10.7.9",
+    "@react-three/fiber": "^9.8.2",
+    "@tiptap/extension-image": "^3.35.3",
+    "@tiptap/extension-table": "^3.35.3",
+    "@tiptap/pm": "^3.35.3",
+    "@tiptap/react": "^3.35.3",
+    "@tiptap/starter-kit": "^3.35.3",
+    "htmlparser2": "^12.0.0",
+    "lucide-react": "^1.94.0",
+    "next": "^16.5.3",
+    "nodemailer": "^10.6.10",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "sanitize-html": "^2.19.0",
+    "three": "^0.188.0"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.12",
+    "@types/nodemailer": "^8.0.2",
+    "@types/react": "^19.3.4",
+    "@types/sanitize-html": "^2.16.2",
+    "@types/three": "^0.188.0",
+    "typescript": "^7.1.2"
+  },
+  "private": true,
+  "engines": {
+    "node": ">=22.13"
+  }
+}
