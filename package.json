@@ -4,7 +4,7 @@
   "description": "Temecula Accurate Auto Care website and dashboard",
   "scripts": {
     "dev": "next dev",
-    "build": "next build",
+    "build": "next build --webpack",
     "start": "next start",
     "create-admin": "node scripts/create-admin.mjs"
   },
