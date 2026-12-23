@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
 import sanitizeHtml from 'sanitize-html';
 import { db } from './db';
-import { settings as defaults } from './seed';
+import { HOME_SECTIONS, homeData, settings as defaults } from './seed';
 
 export const SITE_URL = (process.env.SITE_URL || 'https://www.temeculaautocare.com').replace(/\/$/, '');
 
@@ -23,6 +23,8 @@ export const getPage = (path: string) =>
   db().prepare("SELECT * FROM pages WHERE path = ? AND status = 'published'").get(path) as Page | undefined;
 export const getServices = () =>
   db().prepare("SELECT * FROM services WHERE status = 'published' ORDER BY sort, id").all() as Service[];
+/** Just what the service list needs, as plain objects the browser part can receive. */
+export const serviceList = () => getServices().map(({ id, slug, title, summary, image }) => ({ id, slug, title, summary, image }));
 export const getService = (slug: string) =>
   db().prepare("SELECT * FROM services WHERE slug = ? AND status = 'published'").get(slug) as Service | undefined;
 // Posts dated in the future stay hidden until their date.
@@ -31,6 +33,15 @@ export const getPosts = (limit = 500) =>
   db().prepare(`SELECT * FROM posts WHERE ${LIVE} ORDER BY publishedAt DESC LIMIT ?`).all(limit) as Post[];
 export const getPost = (slug: string) =>
   db().prepare(`SELECT * FROM posts WHERE slug = ? AND ${LIVE}`).get(slug) as Post | undefined;
+
+export type HomeData = typeof homeData;
+/** Saved home page content, with anything added in a newer version filled in. */
+export function homeContent(raw: string): HomeData {
+  const d = { ...homeData, ...JSON.parse(raw || '{}') };
+  const known = (d.order as HomeData['order']).filter((o) => o.id in HOME_SECTIONS);
+  d.order = [...known, ...homeData.order.filter((o) => !known.some((k) => k.id === o.id))];
+  return d;
+}
 
 export const slugify = (s: string) =>
   s.toLowerCase().normalize('NFKD').replace(/[^\w\s-]/g, '').trim().replace(/[\s_-]+/g, '-').replace(/^-+|-+$/g, '');
@@ -68,7 +79,7 @@ export function meta(row: Partial<Seo> & { title: string }, path: string, extra:
   const seo = setting('seo');
   const title = withSuffix(row.seoTitle || row.title, seo.titleSuffix);
   const description = row.seoDescription || seo.defaultDescription;
-  const image = row.ogImage || seo.ogImage || '/og.png';
+  const image = row.ogImage || seo.ogImage || '/share.jpg';
   const url = path === '/' ? '/' : `${path.replace(/\/$/, '')}/`;
   return {
     title,

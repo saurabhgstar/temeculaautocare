@@ -2,13 +2,13 @@
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useState, useTransition } from 'react';
-import { CodeXml, FileText, Inbox, LayoutDashboard, ListTree, Mail, Newspaper, Search, Settings, Star, Ticket, Wrench } from 'lucide-react';
+import { CodeXml, FileText, Inbox, LayoutDashboard, ListTree, Mail, Newspaper, Search, Settings, Star, Ticket, Type, Wrench } from 'lucide-react';
 import { importPosts, removeRow, testEmail } from '@/app/admin/actions';
 
 const NAV = [
   ['/admin/', 'Overview', LayoutDashboard], ['/admin/inquiries/', 'Inquiries', Inbox], ['/admin/pages/', 'Pages', FileText],
   ['/admin/services/', 'Services', Wrench], ['/admin/blog/', 'Blog', Newspaper], ['/admin/offers/', 'Prices and coupons', Ticket],
-  ['/admin/menus/', 'Menus', ListTree], ['/admin/seo/', 'SEO', Search], ['/admin/reviews/', 'Google Reviews', Star],
+  ['/admin/text/', 'Site text', Type], ['/admin/menus/', 'Menus', ListTree], ['/admin/seo/', 'SEO', Search], ['/admin/reviews/', 'Google Reviews', Star],
   ['/admin/email/', 'Email alerts', Mail], ['/admin/code/', 'Custom code', CodeXml], ['/admin/settings/', 'Site settings', Settings],
 ] as const;
 

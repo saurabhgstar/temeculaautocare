@@ -3,9 +3,9 @@ import { notFound } from 'next/navigation';
 import { savePage } from '@/app/admin/actions';
 import { DeleteButton } from '@/components/admin/bits';
 import { FieldsForm, type Field } from '@/components/admin/FieldsForm';
-import { homeFields, seoFields, statusField } from '@/lib/admin-fields';
+import { homeFields, pageData, seoFields, statusField } from '@/lib/admin-fields';
 import { requireAdmin } from '@/lib/auth';
-import type { Page } from '@/lib/content';
+import { homeContent, type Page } from '@/lib/content';
 import { db } from '@/lib/db';
 
 export default async function EditPage({ params }: { params: Promise<{ id: string }> }) {
@@ -22,10 +22,10 @@ export default async function EditPage({ params }: { params: Promise<{ id: strin
     ...(home ? [homeFields] : [{ key: 'intro', label: 'Intro under the title', type: 'textarea' } as Field]),
     { key: 'image', label: 'Photo', type: 'image', help: home ? 'Shown beside the reasons to choose the shop.' : 'Shown behind the page title. Best at 1600 by 900 pixels.' },
     { key: 'content', label: custom ? 'Content' : 'Extra content', type: 'html', help: custom ? undefined : 'Optional. Shown below the built-in sections.' },
-    ...(home ? [] : [statusField]),
+    ...(home ? [] : [pageData, statusField]),
     ...seoFields(url),
   ];
-  const value = page ? { ...page, noindex: !!page.noindex, data: JSON.parse(page.data) } : { status: 'draft' };
+  const value = page ? { ...page, noindex: !!page.noindex, data: home ? homeContent(page.data) : JSON.parse(page.data) } : { status: 'draft', data: {} };
   return (
     <>
       <p className="crumb"><Link href="/admin/pages/">All pages</Link></p>

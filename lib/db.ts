@@ -18,7 +18,8 @@ const PAGE_PHOTOS = { '/': 'inspection', '/auto-services': 'lift', '/coupon': 's
 /** Brings a database made by an earlier version up to date without touching logins, inquiries or edits. */
 function upgrade(d: DatabaseSync) {
   const { user_version: version } = d.prepare('PRAGMA user_version').get() as { user_version: number };
-  if (version >= 1) return;
+  if (version >= 2) return;
+  if (version >= 1) return upgrade2(d);
   d.exec('BEGIN');
   try {
     for (const table of ['pages', 'services', 'posts']) d.exec(`ALTER TABLE ${table} ADD COLUMN tags TEXT NOT NULL DEFAULT ''`);
@@ -39,7 +40,19 @@ function upgrade(d: DatabaseSync) {
     d.exec('ROLLBACK');
     throw e;
   }
+  upgrade2(d);
 }
+
+/** Uses the new photos where the page still has the photo it came with. */
+function upgrade2(d: DatabaseSync) {
+  const swap = d.prepare('UPDATE pages SET image = ? WHERE path = ? AND image = ?');
+  swap.run('/photos/workshop.webp', '/', '/photos/inspection.webp');
+  swap.run('/photos/headlights.webp', '/contacts', '/photos/maintenance.webp');
+  swap.run('/photos/hero.webp', '/auto-services', '/photos/lift.webp');
+  swap.run('/photos/battery.webp', '/coupon', '/photos/struts.webp');
+  d.exec('PRAGMA user_version = 2');
+}
+
 
 export function db() {
   if (g.__db) return g.__db;

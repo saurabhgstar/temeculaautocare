@@ -18,6 +18,10 @@ export type Field = {
   fields?: Field[];
   itemName?: string;
   path?: string;
+  /** Show this field only when another field has one of these values. */
+  when?: [key: string, values: string[]];
+  /** A list whose items cannot be added or removed, only moved and switched on or off: id to name. */
+  fixed?: Record<string, string>;
 };
 type Value = Record<string, any>;
 
@@ -64,7 +68,7 @@ export function FieldsForm({ fields, value, action, button = 'Save changes', res
 }
 
 function Fields({ fields, value, onChange }: { fields: Field[]; value: Value; onChange: (v: Value) => void }) {
-  return <>{fields.map((f) => <FieldRow key={f.key} field={f} all={value} value={value[f.key]} onChange={(v) => onChange({ ...value, [f.key]: v })} />)}</>;
+  return <>{fields.filter((f) => !f.when || f.when[1].includes(value[f.when[0]] ?? '')).map((f) => <FieldRow key={f.key} field={f} all={value} value={value[f.key]} onChange={(v) => onChange({ ...value, [f.key]: v })} />)}</>;
 }
 
 function FieldRow({ field: f, value, all, onChange }: { field: Field; value: any; all: Value; onChange: (v: any) => void }) {
@@ -117,15 +121,16 @@ function ListField({ field: f, value, onChange }: { field: Field; value: any[]; 
       {f.help && <small>{f.help}</small>}
       {value.map((item, i) => (
         <div className="list-item" key={i}>
-          <div className="list-fields"><Fields fields={f.fields!} value={item} onChange={(v) => onChange(value.map((x, j) => (j === i ? v : x)))} /></div>
+          {f.fixed ? <label className="toggle list-fixed"><input type="checkbox" checked={item.show !== false} onChange={(e) => onChange(value.map((x, j) => (j === i ? { ...x, show: e.target.checked } : x)))} /> {f.fixed[item.id] ?? item.id}</label>
+            : <div className="list-fields"><Fields fields={f.fields!} value={item} onChange={(v) => onChange(value.map((x, j) => (j === i ? v : x)))} /></div>}
           <div className="list-tools">
             <button type="button" disabled={i === 0} onClick={() => move(i, -1)} aria-label={`Move ${name} ${i + 1} up`}><ArrowUp size={17} /></button>
             <button type="button" disabled={i === value.length - 1} onClick={() => move(i, 1)} aria-label={`Move ${name} ${i + 1} down`}><ArrowDown size={17} /></button>
-            <button type="button" onClick={() => onChange(value.filter((_, j) => j !== i))} aria-label={`Remove ${name} ${i + 1}`}><Trash2 size={17} /></button>
+            {!f.fixed && <button type="button" onClick={() => onChange(value.filter((_, j) => j !== i))} aria-label={`Remove ${name} ${i + 1}`}><Trash2 size={17} /></button>}
           </div>
         </div>
       ))}
-      <button type="button" className="abtn" onClick={() => onChange([...value, {}])}><Plus size={17} /> Add {name}</button>
+      {!f.fixed && <button type="button" className="abtn" onClick={() => onChange([...value, {}])}><Plus size={17} /> Add {name}</button>}
     </fieldset>
   );
 }
@@ -147,7 +152,7 @@ function ImageField({ field: f, value, onChange }: { field: Field; value: string
       <label htmlFor={id}>{f.label}</label>
       <div className="image-field">
         {value && <img src={value} alt="Current image" className={f.key === 'logo' ? 'on-dark' : ''} />}
-        <input id={id} type="file" accept="image/png,image/jpeg,image/webp,image/gif,image/avif,image/svg+xml" onChange={async (e) => {
+        <input id={id} type="file" accept="image/png,image/jpeg,image/webp,image/gif,image/avif,image/svg+xml,.ico" onChange={async (e) => {
           const input = e.target;
           const file = input.files?.[0];
           if (!file) return;

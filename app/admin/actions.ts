@@ -89,6 +89,8 @@ export async function saveSetting(key: SettingKey, value: any): Promise<Result> 
       coupons: (value.coupons ?? []).slice(0, 40).map((c: any) => ({ value: str(c.value, 30), title: str(c.title, 120), detail: str(c.detail, 400) })),
     };
     for (const c of next.checks) if (c.href && !safeHref(c.href)) return fail(`Check the link for “${c.name}”.`);
+  } else if (key === 'texts') {
+    next = Object.fromEntries(Object.keys(defaults.texts).map((k) => [k, str(value[k], 500)]));
   } else if (key === 'seo') {
     next = { titleSuffix: String(value.titleSuffix ?? '').slice(0, 60), defaultDescription: str(value.defaultDescription, 400), ogImage: str(value.ogImage), hideFromSearch: !!value.hideFromSearch };
   } else if (key === 'reviews') {
@@ -106,6 +108,14 @@ const seoFields = (v: any) => ({ tags: cleanTags(v.tags), seoTitle: str(v.seoTit
 const RESERVED = ['admin', 'uploads', 'category', 'tag', 'service', 'auto-services', 'coupon', 'coupons', 'contact', 'contacts', 'blog', '_next', 'sitemap-xml', 'robots-txt'];
 const plain = (html: string) => sanitizeHtml(html.replace(/<(\/(p|h[1-6]|li|td|th|div|blockquote)|br\s*\/?)>/gi, '$& '), { allowedTags: [], allowedAttributes: {} }).replace(/\s+/g, ' ').trim();
 
+/** Cleans the HTML in extra sections and drops links that are not normal links. */
+function tidyData(data: any) {
+  const d = { ...(data ?? {}) };
+  if (Array.isArray(d.blocks)) d.blocks = d.blocks.slice(0, 60).map((b: any) => ({ ...b, html: cleanHtml(String(b.html ?? '')), href: safeHref(str(b.href)) }));
+  if (Array.isArray(d.spots)) d.spots = d.spots.slice(0, 12).map((s: any) => ({ name: str(s.name, 80), price: str(s.price, 30), href: safeHref(str(s.href)), ...Object.fromEntries(['x', 'y'].map((k) => [k, String(Math.min(100, Math.max(0, parseFloat(s[k]) || 0)))])) }));
+  return d;
+}
+
 export async function savePage(id: number | null, v: any): Promise<Result> {
   await requireAdmin();
   const old = id ? (db().prepare('SELECT * FROM pages WHERE id = ?').get(id) as any) : null;
@@ -122,7 +132,7 @@ export async function savePage(id: number | null, v: any): Promise<Result> {
   }
   const row = {
     path, title, intro: str(v.intro, 1000), image: str(v.image), content: cleanHtml(String(v.content ?? '')),
-    data: JSON.stringify(v.data ?? {}).slice(0, 100000), updatedAt: now(), ...seoFields(v),
+    data: JSON.stringify(tidyData(v.data)), updatedAt: now(), ...seoFields(v),
     status: old?.template === 'home' ? 'published' : v.status === 'draft' ? 'draft' : 'published',
   };
   try {

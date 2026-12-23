@@ -18,9 +18,9 @@ function useParts() {
 
     // Five split spokes.
     const s = new THREE.Shape();
-    s.moveTo(-0.13, 0.14); s.lineTo(-0.2, 0.96); s.lineTo(-0.085, 0.98); s.lineTo(-0.012, 0.42);
-    s.lineTo(0.012, 0.42); s.lineTo(0.085, 0.98); s.lineTo(0.2, 0.96); s.lineTo(0.13, 0.14); s.closePath();
-    const spoke = new THREE.ExtrudeGeometry(s, { depth: 0.09, bevelEnabled: true, bevelSize: 0.018, bevelThickness: 0.025, bevelSegments: 3 });
+    s.moveTo(-0.115, 0.16); s.bezierCurveTo(-0.1, 0.42, -0.17, 0.62, -0.262, 0.93); s.lineTo(-0.15, 0.965); s.bezierCurveTo(-0.1, 0.74, -0.03, 0.62, 0, 0.5);
+    s.bezierCurveTo(0.03, 0.62, 0.1, 0.74, 0.15, 0.965); s.lineTo(0.262, 0.93); s.bezierCurveTo(0.17, 0.62, 0.1, 0.42, 0.115, 0.16); s.closePath();
+    const spoke = new THREE.ExtrudeGeometry(s, { depth: 0.09, bevelEnabled: true, bevelSize: 0.022, bevelThickness: 0.035, bevelSegments: 5, curveSegments: 20 });
 
     const ring = new THREE.Shape().absarc(0, 0, 0.8, 0, Math.PI * 2, false);
     ring.holes.push(new THREE.Path().absarc(0, 0, 0.4, 0, Math.PI * 2, true));
@@ -98,9 +98,10 @@ function Corner({ progress, labels, still, layout }: SceneProps) {
 
   const m = useMemo(() => {
     const std = (color: string, metalness: number, roughness: number) => new THREE.MeshStandardMaterial({ color, metalness, roughness, side: THREE.DoubleSide });
+    const gloss = (color: string) => new THREE.MeshPhysicalMaterial({ color, metalness: 0.1, roughness: 0.32, clearcoat: 1, clearcoatRoughness: 0.12, side: THREE.DoubleSide });
     return {
-      rubber: std('#1d1d1d', 0, 0.62), alloy: std('#e6e6e6', 0.95, 0.24), steel: std('#b4b4b4', 1, 0.34),
-      cast: std('#6a6a6a', 0.7, 0.55), caliper: std('#3a3a3a', 0.35, 0.36), coil: std('#f4f4f4', 0.35, 0.3), dark: std('#262626', 0.35, 0.6),
+      rubber: std('#161616', 0, 0.68), alloy: std('#e6e6e6', 0.95, 0.24), steel: std('#b4b4b4', 1, 0.34),
+      cast: std('#6a6a6a', 0.7, 0.55), caliper: gloss('#e11e0e'), coil: gloss('#e11e0e'), dark: std('#262626', 0.35, 0.6),
     };
   }, []);
 
@@ -146,9 +147,9 @@ function Corner({ progress, labels, still, layout }: SceneProps) {
     const beside = layout === 'side';
     root.current.rotation.set(0.1, at(YAW, p.current) + drag.current.yaw, 0);
     // The model always scales to its own box, whatever the screen size.
-    const fit = beside ? Math.min(w * 0.5, h * 0.92) : Math.min(w * (layout === 'panel' ? 0.92 : 0.98), h * (layout === 'panel' ? 0.9 : 0.94));
+    const fit = beside ? Math.min(w * 0.5, h * 0.84) : Math.min(w * (layout === 'panel' ? 0.92 : 0.98), h * (layout === 'panel' ? 0.9 : 0.94));
     root.current.scale.setScalar((fit / 4.15) * (1 - e * (beside ? 0.2 : 0.16)));
-    root.current.position.set(beside ? w * (0.225 - e * 0.01) : 0, -h * (0.055 + e * 0.03), 0);
+    root.current.position.set(beside ? w * (0.225 - e * 0.01) : 0, -h * (0.085 + e * 0.01), 0);
   });
 
   return (

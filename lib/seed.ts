@@ -14,6 +14,7 @@ export const settings = {
   site: {
     name: 'Temecula Accurate Auto Care',
     logo: '/logo-emblem.svg',
+    favicon: '',
     textPhone: '(951) 414-3851',
     phone: '(951) 506-2886',
     email: 'TemeculaAccurateAutoCare@Gmail.com',
@@ -73,12 +74,40 @@ export const settings = {
       { value: 'Free', title: 'Wiper blades for a Yelp check-in', detail: 'Check in on Yelp while you are at the shop.' },
     ],
   },
+  texts: {
+    textUs: 'Text us', callUs: 'Call us', emailUs: 'Email us', bookButton: 'Book an appointment',
+    checksHeading: 'Start with a check', servicesButton: 'See all services', couponsHeading: 'Current coupons', couponsButton: 'See every coupon',
+    blogHeading: 'From the blog', blogButton: 'Read all posts', moreHeading: 'More from the blog', otherServices: 'Other services',
+    reviewsGoogle: 'Reviews on Google', reviewsYelp: 'Reviews on Yelp', reviewsFacebook: 'Reviews on Facebook',
+    formHeading: 'Book an appointment', contactHeading: 'Send us a message', couponFormHeading: 'Book with a coupon', contactImage: '/photos/headlights.webp',
+    formName: 'Name', formEmail: 'Email', formPhone: 'Phone (optional)', formVehicle: 'Year, make and model (optional)', formMessage: 'What does the car need?', formButton: 'Send message',
+    doneHeading: 'Message sent', doneText: 'We have your message and will get back to you during opening hours. If it is urgent, call us.',
+    findUs: 'Find us', hoursHeading: 'Opening hours', areaHeading: 'Service area', footerPages: 'Pages', footerReviews: 'Reviews', footerLine: 'ASE certified, licensed and insured.',
+    missingHeading: 'We could not find that page', missingText: 'The address may have changed. Try one of these instead.',
+  },
   reviews: { enabled: true, heading: 'What our customers say', text: 'We have a 5-star review on Yelp. Read what other drivers say, or tell us how we did.', code: '' },
   code: { head: '', body: '', footer: '' },
   email: { enabled: false, to: '', user: '', password: '', host: 'smtp.gmail.com', port: '465' },
 };
 
-const homeData = {
+/** Home page sections in their starting order. The dashboard can reorder and hide them. */
+export const HOME_SECTIONS = { checks: 'Check prices', services: 'Services', steps: 'How we work, with the 3D wheel', warranty: 'Warranty', coupons: 'Coupons', reasons: 'Reasons to choose the shop', photos: 'Shop photos', extra: 'Extra sections', reviews: 'Reviews', blog: 'Latest blog posts' };
+
+export const homeData = {
+  heroImage: '/photos/hero.webp',
+  heroAlt: 'Gloved hands fitting a wheel to a car on a lift',
+  spots: [
+    { name: 'Brake check', price: 'Free', href: '/auto-services/brakes/', x: '21', y: '39' },
+    { name: 'Suspension check', price: 'Free', href: '/auto-services/shocks-and-struts/', x: '46', y: '45' },
+    { name: 'Overall inspection', price: '$95', href: '/contacts/', x: '67', y: '51' },
+    { name: 'Fluid check', price: 'Free', href: '/auto-services/fluid-leaks/', x: '80', y: '22' },
+  ],
+  order: Object.keys(HOME_SECTIONS).map((id) => ({ id, show: true })),
+  blocks: [] as object[],
+  stepsHeading: 'How we work',
+  warrantyMiles: '36,000',
+  warrantyUnit: 'miles',
+  warrantyHeading: 'Or 3 years. Our repairs stay covered after you drive away.',
   heroHeading: 'Accurate auto repair, from the wheels up',
   heroText:
     'Factory-scheduled maintenance, diagnostics and repair for drivers in Temecula, Murrieta, Wildomar and Fallbrook. Family run, with ASE-certified master diagnostic technicians.',

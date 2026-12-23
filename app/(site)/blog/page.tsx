@@ -1,5 +1,6 @@
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
+import { Blocks } from '@/components/blocks';
 import { PageHead, PostList } from '@/components/site-parts';
 import { categorySlug, getPage, getPosts, meta } from '@/lib/content';
 
@@ -37,6 +38,7 @@ export default async function Blog({ searchParams }: Props) {
           </nav>
         )}
       </div></section>
+      <Blocks blocks={JSON.parse(page.data).blocks ?? []} />
     </>
   );
 }

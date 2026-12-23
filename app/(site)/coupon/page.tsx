@@ -1,6 +1,7 @@
 import { notFound } from 'next/navigation';
 import { ContactBlock, Coupons, PageHead, PriceBoard } from '@/components/site-parts';
-import { getPage, meta } from '@/lib/content';
+import { Blocks } from '@/components/blocks';
+import { getPage, meta, setting } from '@/lib/content';
 
 export function generateMetadata() {
   const p = getPage('/coupon');
@@ -13,13 +14,14 @@ export default function CouponPage() {
   return (
     <>
       <PageHead title={page.title} intro={page.intro} image={page.image} />
-      <section className="section tint"><div className="wrap">
+      <section className="section"><div className="wrap">
         <h2 className="sr-only">Offers</h2>
         <Coupons />
         {page.content && <div className="prose" dangerouslySetInnerHTML={{ __html: page.content }} />}
       </div></section>
       <PriceBoard />
-      <ContactBlock heading="Book with a coupon" />
+      <Blocks blocks={JSON.parse(page.data).blocks ?? []} />
+      <ContactBlock heading={setting('texts').couponFormHeading} />
     </>
   );
 }
